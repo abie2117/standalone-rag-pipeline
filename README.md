@@ -13,7 +13,17 @@ A Python/FastAPI retrieval-augmented generation service demonstrating document i
 
 The local JSON vector store is deliberately lightweight for a portfolio demo. The SQL schema provides a starting point for PostgreSQL/pgvector; production hybrid retrieval should combine pgvector with PostgreSQL full-text search or a dedicated search engine and evaluate the weighting on a representative dataset.
 
-## Setup
+## Quick start: offline demo (no API key)
+
+The deterministic offline walkthrough demonstrates section ingestion, feature-hash embeddings, hybrid semantic/lexical ranking, citations, and abstention without calling an LLM or external API:
+
+```bash
+python examples/run_offline_demo.py
+```
+
+**Important:** offline answers are deterministic demonstration fixtures, not LLM-generated responses. The feature-hash embedding is for reproducibility and education, not a substitute for a trained embedding model or a production retrieval benchmark.
+
+## Live API setup
 
 ```bash
 python -m venv .venv
@@ -21,12 +31,15 @@ python -m venv .venv
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-uvicorn app.main:app --reload
 ```
 
 Set `OPENAI_API_KEY` in `.env`. Never commit secrets.
 
-## API
+Start the API:
+
+```bash
+uvicorn app.main:app --reload
+```
 
 - `GET /` — service health
 - `POST /ingest` — provide either `text` or a local `path`; supported file extensions are PDF, Markdown, and TXT
@@ -44,6 +57,16 @@ Example question request:
 {"question":"How long do refunds take?"}
 ```
 
+## Live end-to-end walkthrough
+
+With dependencies installed and `OPENAI_API_KEY` configured, run:
+
+```bash
+python examples/run_demo.py
+```
+
+The script loads the Markdown handbook, chunks and embeds it, indexes it in an isolated `data/demo_vectors.json` store, then asks two questions and prints generated answers and citations. Live execution uses the configured OpenAI embedding and chat models and may incur API usage.
+
 ## Configuration
 
 - `OPENAI_API_KEY`
@@ -52,29 +75,13 @@ Example question request:
 - `VECTOR_STORE_PATH` (default: `./data/vectors.json`)
 - `SIMILARITY_THRESHOLD` (default: `0.25`)
 
-The pipeline initializes provider clients lazily, so importing the API and running local retrieval tests does not require an API key. Live ingestion and answer generation do require credentials.
-
-## End-to-end walkthrough
-
-The repository includes a live walkthrough using the bundled employee handbook. After installing dependencies and configuring `OPENAI_API_KEY`, run from the repository root:
-
-```bash
-python examples/run_demo.py
-```
-
-The script loads the Markdown handbook, chunks and embeds it, indexes it in an isolated `data/demo_vectors.json` store, then asks two answerable questions and prints generated answers and source citations. It resets only this dedicated demo index on each run; it does not modify `data/vectors.json`. Live execution uses the configured OpenAI embedding and chat models and may incur API usage.
-
-## Offline retrieval evaluation
-
-A small, deterministic evaluation fixture lives at `tests/fixtures/retrieval_eval.json`. Tests measure source-level Recall@3 and mean reciprocal rank (MRR) over three illustrative questions, and check citation metadata and the no-context abstention path without making API calls.
-
-This is a smoke-test dataset, not a representative benchmark. Its perfect fixture score only confirms that the current ranking implementation handles these known examples; it does not establish real-world retrieval quality. Expand the dataset with representative documents, difficult negatives, paraphrases, and independently reviewed relevance labels before comparing retrieval configurations.
-
-Run tests with:
+## Tests and evaluation
 
 ```bash
 python -m pytest -q
 ```
+
+Tests include a small deterministic retrieval fixture and abstention checks. The fixture is a smoke test, not a representative benchmark; expand it with domain documents, hard negatives, paraphrases, and independently reviewed relevance labels before drawing conclusions about real-world retrieval quality.
 
 ## Storage and production notes
 
