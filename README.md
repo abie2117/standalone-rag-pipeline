@@ -54,17 +54,21 @@ Example question request:
 
 The pipeline initializes provider clients lazily, so importing the API and running local retrieval tests does not require an API key. Live ingestion and answer generation do require credentials.
 
-## Storage and production notes
+## Offline retrieval evaluation
 
-The JSON store is not safe for concurrent multi-worker writes. The supplied pgvector schema uses 1536 dimensions for `text-embedding-3-small`; configure the database adapter and dimensions consistently before deployment. The demo API accepts local paths and should be replaced with controlled uploads, size limits, and path validation in production. Azure OpenAI is not currently wired as a provider.
+A small, deterministic evaluation fixture lives at `tests/fixtures/retrieval_eval.json`. Tests measure source-level Recall@3 and mean reciprocal rank (MRR) over three illustrative questions, and check citation metadata and the no-context abstention path without making API calls.
 
-## Tests
+This is a smoke-test dataset, not a representative benchmark. Its perfect fixture score only confirms that the current ranking implementation handles these known examples; it does not establish real-world retrieval quality. Expand the dataset with representative documents, difficult negatives, paraphrases, and independently reviewed relevance labels before comparing retrieval configurations.
+
+Run tests with:
 
 ```bash
 python -m pytest -q
 ```
 
-Tests cover chunking and hybrid ranking without calling an external model provider. Add retrieval evaluation datasets, citation precision checks, and end-to-end provider tests before production use.
+## Storage and production notes
+
+The JSON store is not safe for concurrent multi-worker writes. The supplied pgvector schema uses 1536 dimensions for `text-embedding-3-small`; configure the database adapter and dimensions consistently before deployment. The demo API accepts local paths and should be replaced with controlled uploads, size limits, and path validation in production. Azure OpenAI is not currently wired as a provider.
 
 ## Scope
 
