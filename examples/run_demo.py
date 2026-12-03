@@ -26,7 +26,6 @@ def main() -> None:
     questions = [
         "How far in advance should employees submit planned leave requests?",
         "What must a business expense include?",
-        "What is the company's parental leave policy?",
     ]
     for question in questions:
         result = answer_question(question)
