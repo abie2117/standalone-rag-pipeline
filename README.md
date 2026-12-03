@@ -54,6 +54,16 @@ Example question request:
 
 The pipeline initializes provider clients lazily, so importing the API and running local retrieval tests does not require an API key. Live ingestion and answer generation do require credentials.
 
+## End-to-end walkthrough
+
+The repository includes a live walkthrough using the bundled employee handbook. After installing dependencies and configuring `OPENAI_API_KEY`, run from the repository root:
+
+```bash
+python examples/run_demo.py
+```
+
+The script loads the Markdown handbook, chunks and embeds it, indexes it in an isolated `data/demo_vectors.json` store, then asks two answerable questions and prints generated answers and source citations. It resets only this dedicated demo index on each run; it does not modify `data/vectors.json`. Live execution uses the configured OpenAI embedding and chat models and may incur API usage.
+
 ## Offline retrieval evaluation
 
 A small, deterministic evaluation fixture lives at `tests/fixtures/retrieval_eval.json`. Tests measure source-level Recall@3 and mean reciprocal rank (MRR) over three illustrative questions, and check citation metadata and the no-context abstention path without making API calls.
