@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from app.config import VECTOR_STORE_PATH
+from app.config import DATABASE_URL, VECTOR_STORE_PATH
 from app.embeddings.service import EmbeddingService
 from app.generation.answer import AnswerGenerator
 from app.ingestion.chunker import chunk_text
@@ -8,7 +8,10 @@ from app.retrieval.vector_store import LocalVectorStore
 
 
 @lru_cache(maxsize=1)
-def get_store() -> LocalVectorStore:
+def get_store():
+    if DATABASE_URL:
+        from app.retrieval.postgres_store import PostgresVectorStore
+        return PostgresVectorStore(DATABASE_URL)
     return LocalVectorStore(VECTOR_STORE_PATH)
 
 
