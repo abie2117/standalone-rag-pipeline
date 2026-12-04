@@ -1,6 +1,5 @@
 import json
 from pathlib import Path
-from types import SimpleNamespace
 
 from app.generation.answer import ABSTENTION, AnswerGenerator
 from app.retrieval.evaluation import recall_at_k, reciprocal_rank
@@ -36,25 +35,17 @@ def test_retrieval_metrics_handle_missing_relevant_sources():
 
 
 def test_answer_generator_abstains_without_context():
-    generator = object.__new__(AnswerGenerator)
-    assert generator.answer("What is the policy?", []) == {
+    assert AnswerGenerator().answer("What is the policy?", []) == {
         "answer": ABSTENTION, "citations": [], "abstained": True
     }
 
 
 def test_answer_generator_returns_citations_for_supplied_context():
-    class FakeModels:
-        @staticmethod
-        def generate_content(**kwargs):
-            return SimpleNamespace(text="Invoices are payable within 30 days [1].")
-
-    generator = object.__new__(AnswerGenerator)
-    generator.client = SimpleNamespace(models=FakeModels())
-    result = generator.answer(
+    result = AnswerGenerator().answer(
         "When are invoices due?",
         [{"text": "Payable within 30 days.", "source": "finance-handbook.md", "score": 0.91}],
     )
 
     assert result["abstained"] is False
     assert result["citations"] == [{"source": "finance-handbook.md", "score": 0.91}]
-    assert "[1]" in result["answer"]
+    assert "Payable within 30 days." in result["answer"]
