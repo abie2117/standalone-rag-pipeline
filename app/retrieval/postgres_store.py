@@ -6,17 +6,47 @@ from pgvector import Vector
 from pgvector.psycopg import register_vector
 
 
-class PostgresVectorStore:
-    """PostgreSQL/pgvector store with semantic and PostgreSQL full-text ranking.
-
-    Apply sql/schema.sql to the target database before enabling DATABASE_URL.
-    The database role needs permission to use the vector extension and table.
+SCHEMA_STATEMENTS = (
+    "CREATE EXTENSION IF NOT EXISTS vector",
     """
+    CREATE TABLE IF NOT EXISTS document_chunks (
+        id BIGSERIAL PRIMARY KEY,
+        source TEXT NOT NULL,
+        content TEXT NOT NULL,
+        embedding VECTOR(1536) NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS document_chunks_embedding_idx
+    ON document_chunks USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100)
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS document_chunks_content_fts_idx
+    ON document_chunks USING GIN (to_tsvector('simple', content))
+    """,
+)
+
+
+class PostgresVectorStore:
+    """PostgreSQL/pgvector store with semantic and PostgreSQL full-text ranking."""
 
     def __init__(self, database_url: str | None = None):
         self.database_url = database_url or os.getenv("DATABASE_URL", "")
         if not self.database_url:
             raise ValueError("DATABASE_URL is required for PostgreSQL storage.")
+
+    def ensure_schema(self) -> None:
+        """Create the pgvector extension and tables safely on application startup."""
+        # Do not register pgvector until its extension/type exists.
+        with psycopg.connect(self.database_url) as connection:
+            with connection.cursor() as cursor:
+                for statement in SCHEMA_STATEMENTS:
+                    cursor.execute(statement)
+        # Verify the extension type is visible to psycopg after schema creation.
+        with self._connect() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT 1 FROM document_chunks LIMIT 0")
 
     def _connect(self):
         connection = psycopg.connect(self.database_url)
