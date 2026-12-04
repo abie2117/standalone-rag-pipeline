@@ -3,12 +3,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-GEMINI_CHAT_MODEL = os.getenv("GEMINI_CHAT_MODEL", "gemini-3.8-flash").strip()
-GEMINI_EMBEDDING_MODEL = os.getenv(
-    "GEMINI_EMBEDDING_MODEL", "gemini-embedding-001"
-).strip()
-# Keep aligned with VECTOR(1536) in the PostgreSQL/pgvector schema.
+# Must match VECTOR(1536) in the PostgreSQL/pgvector schema.
 EMBEDDING_DIMENSIONS = 1536
 
 VECTOR_STORE_PATH = os.getenv("VECTOR_STORE_PATH", "./data/vectors.json")

@@ -1,105 +1,46 @@
-from types import SimpleNamespace
+import math
 
-import app.embeddings.service as embedding_module
-import app.generation.answer as answer_module
-
-
-class FakeModels:
-    def __init__(self, embedding_response=None, generation_response=None):
-        self.embedding_response = embedding_response
-        self.generation_response = generation_response
-        self.embedding_call = None
-        self.generation_call = None
-
-    def embed_content(self, **kwargs):
-        self.embedding_call = kwargs
-        return self.embedding_response
-
-    def generate_content(self, **kwargs):
-        self.generation_call = kwargs
-        return self.generation_response
+from app.embeddings.service import EmbeddingService
+from app.generation.answer import ABSTENTION, AnswerGenerator
 
 
-class FakeClient:
-    def __init__(self, models):
-        self.models = models
+def test_local_embeddings_are_deterministic_and_1536_dimensional():
+    service = EmbeddingService()
+    first = service.embed(["Supplier invoice payment terms"])[0]
+    second = service.embed(["Supplier invoice payment terms"])[0]
+
+    assert len(first) == 1536
+    assert first == second
+    assert math.isclose(math.sqrt(sum(value * value for value in first)), 1.0)
 
 
-def test_gemini_embeddings_are_1536_dimensional_and_normalized(monkeypatch):
-    values = [3.0, 4.0] + [0.0] * 1534
-    models = FakeModels(
-        embedding_response=SimpleNamespace(
-            embeddings=[SimpleNamespace(values=values)]
-        )
-    )
-    monkeypatch.setattr(embedding_module, "GEMINI_API_KEY", "test-key")
-    monkeypatch.setattr(
-        embedding_module.genai, "Client", lambda api_key: FakeClient(models)
+def test_local_embeddings_reward_shared_terms():
+    service = EmbeddingService()
+    query = service.embed(["supplier invoice payment"])[0]
+    related = service.embed(["supplier invoice payment due date"])[0]
+    unrelated = service.embed(["garden planting schedule"])[0]
+
+    def cosine(left, right):
+        return sum(a * b for a, b in zip(left, right, strict=True))
+
+    assert cosine(query, related) > cosine(query, unrelated)
+
+
+def test_retrieval_only_answer_returns_passages_and_citations():
+    result = AnswerGenerator().answer(
+        "Where are invoices stored?",
+        [{"source": "finance.md", "text": "Invoices are stored in PostgreSQL.", "score": 0.88}],
     )
 
-    service = embedding_module.EmbeddingService()
-    vectors = service.embed(["A document chunk"])
-
-    assert len(vectors) == 1
-    assert len(vectors[0]) == 1536
-    assert vectors[0][0] == 0.6
-    assert vectors[0][1] == 0.8
-    assert models.embedding_call["model"] == "gemini-embedding-001"
-    assert models.embedding_call["config"].output_dimensionality == 1536
-    assert models.embedding_call["config"].task_type == "RETRIEVAL_DOCUMENT"
-
-
-def test_gemini_embeddings_use_query_task_type(monkeypatch):
-    models = FakeModels(
-        embedding_response=SimpleNamespace(
-            embeddings=[SimpleNamespace(values=[1.0] * 1536)]
-        )
-    )
-    monkeypatch.setattr(embedding_module, "GEMINI_API_KEY", "test-key")
-    monkeypatch.setattr(
-        embedding_module.genai, "Client", lambda api_key: FakeClient(models)
-    )
-
-    embedding_module.EmbeddingService().embed(
-        ["A user question"], task_type="RETRIEVAL_QUERY"
-    )
-
-    assert models.embedding_call["config"].task_type == "RETRIEVAL_QUERY"
-
-
-def test_gemini_answer_uses_grounded_context_and_returns_citations(monkeypatch):
-    models = FakeModels(
-        generation_response=SimpleNamespace(
-            text="The system stores vectors in PostgreSQL [1]."
-        )
-    )
-    monkeypatch.setattr(answer_module, "GEMINI_API_KEY", "test-key")
-    monkeypatch.setattr(
-        answer_module.genai, "Client", lambda api_key: FakeClient(models)
-    )
-
-    result = answer_module.AnswerGenerator().answer(
-        "Where are vectors stored?",
-        [{"source": "architecture.md", "text": "Vectors are stored in PostgreSQL.", "score": 0.91}],
-    )
-
-    assert result["answer"] == "The system stores vectors in PostgreSQL [1]."
-    assert result["citations"] == [{"source": "architecture.md", "score": 0.91}]
+    assert result["mode"] == "retrieval_only"
+    assert "Invoices are stored in PostgreSQL." in result["answer"]
+    assert result["citations"] == [{"source": "finance.md", "score": 0.88}]
     assert result["abstained"] is False
-    assert models.generation_call["model"] == "gemini-3.8-flash"
-    assert "Vectors are stored in PostgreSQL." in models.generation_call["contents"]
-    assert models.generation_call["config"].temperature == 0
 
 
-def test_gemini_answer_abstains_without_retrieved_context(monkeypatch):
-    models = FakeModels()
-    monkeypatch.setattr(answer_module, "GEMINI_API_KEY", "test-key")
-    monkeypatch.setattr(
-        answer_module.genai, "Client", lambda api_key: FakeClient(models)
-    )
-
-    result = answer_module.AnswerGenerator().answer("Unknown question", [])
-
-    assert result["abstained"] is True
-    assert result["citations"] == []
-    assert models.generation_call is None
+def test_retrieval_only_answer_abstains_without_context():
+    assert AnswerGenerator().answer("Unknown question", []) == {
+        "answer": ABSTENTION,
+        "citations": [],
+        "abstained": True,
+    }
