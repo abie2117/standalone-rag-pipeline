@@ -75,3 +75,23 @@ def test_postgres_store_requires_database_url():
         assert "DATABASE_URL" in str(exc)
     else:
         raise AssertionError("Missing DATABASE_URL should be rejected")
+
+
+def test_ensure_schema_creates_extension_and_tables_before_registering(monkeypatch):
+    cursor = FakeCursor()
+    connection = FakeConnection(cursor)
+    monkeypatch.setattr(postgres_store.psycopg, "connect", lambda _url: connection)
+    register_calls = []
+    monkeypatch.setattr(
+        postgres_store, "register_vector",
+        lambda conn: register_calls.append(conn),
+    )
+
+    store = postgres_store.PostgresVectorStore("postgresql://example")
+    store.ensure_schema()
+
+    statements = [entry[0] for entry in cursor.executed]
+    assert any("CREATE EXTENSION IF NOT EXISTS vector" in sql for sql in statements)
+    assert any("CREATE TABLE IF NOT EXISTS document_chunks" in sql for sql in statements)
+    assert any("document_chunks_embedding_idx" in sql for sql in statements)
+    assert register_calls == [connection]
