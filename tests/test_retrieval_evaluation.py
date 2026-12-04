@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 from app.generation.answer import ABSTENTION, AnswerGenerator
 from app.retrieval.evaluation import recall_at_k, reciprocal_rank
@@ -42,27 +43,13 @@ def test_answer_generator_abstains_without_context():
 
 
 def test_answer_generator_returns_citations_for_supplied_context():
-    class Message:
-        content = "Invoices are payable within 30 days [1]."
-
-    class Choice:
-        message = Message()
-
-    class Completion:
-        choices = [Choice()]
-
-    class Chat:
-        class Completions:
-            @staticmethod
-            def create(**kwargs):
-                return Completion()
-        completions = Completions()
-
-    class Client:
-        chat = Chat()
+    class FakeModels:
+        @staticmethod
+        def generate_content(**kwargs):
+            return SimpleNamespace(text="Invoices are payable within 30 days [1].")
 
     generator = object.__new__(AnswerGenerator)
-    generator.client = Client()
+    generator.client = SimpleNamespace(models=FakeModels())
     result = generator.answer(
         "When are invoices due?",
         [{"text": "Payable within 30 days.", "source": "finance-handbook.md", "score": 0.91}],
