@@ -106,4 +106,4 @@ Azure OpenAI is not currently wired as a provider.
 
 ## Scope
 
-This is an independently engineered portfolio project. The live API uses configured OpenAI models; the offline walkthrough is a deterministic simulation. Do not describe the JSON-backed service as a production-persistent deployment until the database adapter, persistence, and deployment verification are complete.
+This is an independently engineered portfolio project. The live API uses configured OpenAI models; the offline walkthrough is a deterministic simulation. Do not describe the hosted service as database-persistent until a managed PostgreSQL database is connected and the live service has been verified using it.
