@@ -15,7 +15,7 @@ class FakeCursor:
     def executemany(self, sql, rows):
         self.executed.append((sql, list(rows)))
 
-    def execute(self, sql, params):
+    def execute(self, sql, params=None):
         self.executed.append((sql, params))
 
     def fetchall(self):
