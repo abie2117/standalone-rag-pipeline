@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 import secrets
 
@@ -9,6 +10,7 @@ from app.ingestion.loaders import load_document_bytes
 from app.pipeline import answer_question, ingest_text
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 class IngestRequest(BaseModel):
@@ -36,6 +38,8 @@ def ingest(payload: IngestRequest):
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
+        # Log only the exception class; exception messages may contain credentials or connection details.
+        logger.error("Document ingestion failed (exception_type=%s)", type(exc).__name__)
         raise HTTPException(status_code=503, detail="Document ingestion is temporarily unavailable.") from exc
 
 
