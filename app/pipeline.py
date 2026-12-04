@@ -29,7 +29,7 @@ def ingest_text(text: str, source: str) -> int:
     chunks = chunk_text(text)
     if not chunks:
         return 0
-    vectors = get_embeddings().embed(chunks)
+    vectors = get_embeddings().embed(chunks, task_type="RETRIEVAL_DOCUMENT")
     documents = [
         {"text": chunk, "source": source, "embedding": vector}
         for chunk, vector in zip(chunks, vectors, strict=True)
@@ -39,7 +39,9 @@ def ingest_text(text: str, source: str) -> int:
 
 
 def answer_question(question: str) -> dict:
-    query_vector = get_embeddings().embed([question])[0]
+    query_vector = get_embeddings().embed(
+        [question], task_type="RETRIEVAL_QUERY"
+    )[0]
     matches = get_store().similarity_search(
         query_vector, top_k=10, query_text=question
     )
