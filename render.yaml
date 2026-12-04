@@ -13,7 +13,9 @@ services:
         value: gpt-4o-mini
       - key: OPENAI_EMBEDDING_MODEL
         value: text-embedding-3-small
-      - key: DATABASE_URL\n        sync: false\n      - key: VECTOR_STORE_PATH
+      - key: DATABASE_URL
+        sync: false
+      - key: VECTOR_STORE_PATH
         value: /tmp/rag-vectors.json
       - key: SIMILARITY_THRESHOLD
         value: "0.25"
