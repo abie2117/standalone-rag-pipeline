@@ -66,6 +66,8 @@ async def ingest_file(file: UploadFile = File(...)):
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
+        # Log only the exception class; exception messages may contain credentials or connection details.
+        logger.error("Document ingestion failed (exception_type=%s)", type(exc).__name__)
         raise HTTPException(status_code=503, detail="Document ingestion is temporarily unavailable.") from exc
     finally:
         await file.close()
