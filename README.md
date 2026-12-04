@@ -82,7 +82,7 @@ Set `RAG_API_KEY` to require an `X-API-Key` header on both ingestion and questio
 - `OPENAI_API_KEY`
 - `OPENAI_CHAT_MODEL` (default: `gpt-4o-mini`)
 - `OPENAI_EMBEDDING_MODEL` (default: `text-embedding-3-small`)
-- `VECTOR_STORE_PATH` (default: `./data/vectors.json`)
+- `DATABASE_URL` (optional; when set, use PostgreSQL/pgvector)\n- `VECTOR_STORE_PATH` (default: `./data/vectors.json`; used only when DATABASE_URL is unset)
 - `SIMILARITY_THRESHOLD` (default: `0.25`)
 - `RAG_API_KEY` (optional API-key protection)
 - `MAX_UPLOAD_BYTES` (default: `10485760`)
@@ -100,9 +100,9 @@ GitHub Actions runs the test suite and deterministic offline demo on pushes and 
 
 ## Storage and deployment limitations
 
-The current JSON vector store is intended for a single-process demonstration and is **not durable production storage**. The Render blueprint currently points it to `/tmp`, which can be cleared when an instance restarts or redeploys. A persistent PostgreSQL/pgvector adapter and managed persistent database are the next engineering milestone; the SQL schema is a starting point, not an implemented database adapter.
+The JSON vector store remains available for local demos and tests. When `DATABASE_URL` is configured, the API selects the PostgreSQL/pgvector adapter, which stores chunk text, source metadata, and vectors in the database and ranks results using cosine similarity plus PostgreSQL full-text search. Apply `sql/schema.sql` to the database before enabling the variable. The schema currently fixes vectors at 1536 dimensions for `text-embedding-3-small`; if you change embedding models or dimensions, update the schema and recreate/reindex vectors accordingly. On Render, add the managed database connection string as the secret `DATABASE_URL`. Until that is configured and the live service is verified against it, the hosted service must still be described as using its configured JSON store.
 
-The supplied pgvector schema uses 1536 dimensions for `text-embedding-3-small`; the database column must match the configured embedding model dimensions. Azure OpenAI is not currently wired as a provider.
+Azure OpenAI is not currently wired as a provider.
 
 ## Scope
 
