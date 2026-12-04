@@ -43,3 +43,24 @@ def test_file_ingestion_endpoint_rejects_unsupported_extension():
         files={"file": ("payload.exe", b"not executable", "application/octet-stream")},
     )
     assert response.status_code == 422
+
+
+def test_ingestion_failure_is_logged_without_exception_message(monkeypatch, caplog):
+    import logging
+    import app.api.routes as routes
+
+    def fail_ingestion(_text, _source):
+        raise RuntimeError("sensitive-connection-string-must-not-be-logged")
+
+    monkeypatch.setattr(routes, "ingest_text", fail_ingestion)
+    client = TestClient(app)
+
+    with caplog.at_level(logging.ERROR, logger="app.api.routes"):
+        response = client.post(
+            "/ingest",
+            json={"text": "Test document content", "source": "logging-test"},
+        )
+
+    assert response.status_code == 503
+    assert "RuntimeError" in caplog.text
+    assert "sensitive-connection-string-must-not-be-logged" not in caplog.text
