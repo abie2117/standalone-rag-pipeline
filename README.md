@@ -82,7 +82,8 @@ Set `RAG_API_KEY` to require an `X-API-Key` header on both ingestion and questio
 - `OPENAI_API_KEY`
 - `OPENAI_CHAT_MODEL` (default: `gpt-4o-mini`)
 - `OPENAI_EMBEDDING_MODEL` (default: `text-embedding-3-small`)
-- `DATABASE_URL` (optional; when set, use PostgreSQL/pgvector)\n- `VECTOR_STORE_PATH` (default: `./data/vectors.json`; used only when DATABASE_URL is unset)
+- `DATABASE_URL` (optional; when set, use PostgreSQL/pgvector)
+- `VECTOR_STORE_PATH` (default: `./data/vectors.json`; used only when DATABASE_URL is unset)
 - `SIMILARITY_THRESHOLD` (default: `0.25`)
 - `RAG_API_KEY` (optional API-key protection)
 - `MAX_UPLOAD_BYTES` (default: `10485760`)
