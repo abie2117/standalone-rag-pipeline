@@ -55,6 +55,8 @@ def test_groq_generates_grounded_answer_with_inline_citation(monkeypatch):
     assert calls["base_url"] == "https://api.groq.com/openai/v1"
     assert calls["model"] == "openai/gpt-oss-20b"
     assert "PostgreSQL" in calls["messages"][1]["content"]
+    assert "MUST end with" in calls["messages"][0]["content"]
+    assert "must also appear inside the answer string" in calls["messages"][0]["content"]
 
 
 def test_groq_abstains_when_context_is_missing():
