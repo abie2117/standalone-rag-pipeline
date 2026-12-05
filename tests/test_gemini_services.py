@@ -43,4 +43,8 @@ def test_retrieval_only_answer_abstains_without_context():
         "answer": ABSTENTION,
         "citations": [],
         "abstained": True,
+        "mode": "retrieval_only",
+        "generation_attempted": False,
+        "abstention_reason": "no_relevant_passages",
+        "fallback_reason": None,
     }

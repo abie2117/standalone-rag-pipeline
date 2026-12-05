@@ -41,13 +41,17 @@ These checks verify the deployed ingestion, retrieval, citation, and restart-per
 
 ### Retrieval-only fallback (no API key)
 
-When `GROQ_API_KEY` is unset, `POST /ask` automatically uses `retrieval_only` mode. It returns the retrieved passages with source labels and relevance scores. This path needs no external AI credentials and keeps the service usable when Groq is not configured.
+When GROQ_API_KEY is unset, POST /ask automatically uses retrieval_only mode. It returns the retrieved passages with source labels and relevance scores. This path needs no external AI credentials and keeps the service usable when Groq is not configured.
 
 ### Groq-powered generative mode
 
-Set `GROQ_API_KEY` to enable grounded natural-language answer generation through Groq's OpenAI-compatible API (`https://api.groq.com/openai/v1`). `GROQ_MODEL` selects the model and defaults to `openai/gpt-oss-20b`. The generator receives only the retrieved passages, is instructed to abstain when they do not sufficiently answer the question, and must return inline citations such as `[1]`. Responses with missing or invalid citations are rejected as abstentions. If the Groq request fails, the endpoint gracefully falls back to `retrieval_only` mode.
+Set GROQ_API_KEY to enable grounded natural-language answer generation through Groq's OpenAI-compatible API (https://api.groq.com/openai/v1). GROQ_MODEL selects the model and defaults to openai/gpt-oss-20b. The generator receives only the retrieved passages, is instructed to abstain when they do not sufficiently answer the question, and must return inline citations such as [1]. Responses with missing or invalid citations are rejected as abstentions. If the Groq request fails, the endpoint gracefully falls back to retrieval_only mode.
 
-No retrieved passages always results in `abstained: true`, regardless of whether Groq is configured.
+No retrieved passages always results in abstained: true, regardless of whether Groq is configured.
+
+### Response diagnostics
+
+Every POST /ask response includes mode, generation_attempted, abstention_reason, and fallback_reason in addition to answer, citations, and abstained. The mode identifies the response path: groq or retrieval_only. generation_attempted is true only when a Groq request was actually attempted. abstention_reason is null unless the answer abstains; known values include no_relevant_passages, model_insufficient_evidence, invalid_model_answer, missing_citations, invalid_citation_indices, and missing_or_invalid_inline_citations. fallback_reason identifies a provider fallback, such as groq_provider_error. This makes an empty-citation abstention diagnosable without exposing provider messages or credentials.
 
 ### Embedding limitation
 
@@ -57,14 +61,14 @@ Local feature hashing is deterministic and free to run, but it is **not a traine
 
 ~~~bash
 python -m venv .venv
-# Windows: .venv\Scripts\activate
+# Windows: .venv\\Scripts\\activate
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
 uvicorn app.main:app --reload
 ~~~
 
-No API key is required for retrieval-only mode. Set `GROQ_API_KEY` in the environment to enable Groq-powered answer generation.
+No API key is required for retrieval-only mode. Set GROQ_API_KEY in the environment to enable Groq-powered answer generation.
 
 - GET / — health check
 - POST /ingest — ingest a bounded text payload
@@ -73,7 +77,7 @@ No API key is required for retrieval-only mode. Set `GROQ_API_KEY` in the enviro
 
 ## PostgreSQL / pgvector
 
-Set DATABASE_URL to the managed PostgreSQL **Internal** connection string on Render. When configured, the application selects the PostgreSQL adapter and initializes the pgvector extension, document_chunks table, and indexes at startup. The database role must be allowed to create the extension and objects.
+Set DATABASE_URL to the managed PostgreSQL Internal connection string on Render. When configured, the application selects the PostgreSQL adapter and initializes the pgvector extension, document_chunks table, and indexes at startup. The database role must be allowed to create the extension and objects.
 
 The vector dimension is fixed at 1536 to match VECTOR(1536). Keep this dimension unchanged unless you deliberately migrate the schema and all stored vectors.
 
@@ -84,7 +88,7 @@ The vector dimension is fixed at 1536 to match VECTOR(1536). Keep this dimension
 - SIMILARITY_THRESHOLD (default: 0.25).
 - RAG_API_KEY (optional API-key protection).
 - GROQ_API_KEY (optional; enables Groq-powered generative answers; unset uses retrieval_only mode).
-- GROQ_MODEL (optional; defaults to `openai/gpt-oss-20b`).
+- GROQ_MODEL (optional; defaults to openai/gpt-oss-20b).
 - MAX_UPLOAD_BYTES (default: 10485760).
 - MAX_TEXT_CHARACTERS (default: 100000).
 
@@ -103,7 +107,7 @@ python -m pytest -q
 python examples/run_offline_demo.py
 ~~~
 
-The test suite includes local embedding determinism and dimensionality, retrieval evaluation, PostgreSQL adapter contracts, upload validation, and safe error logging. Live persistence requires a reachable PostgreSQL database.
+The test suite includes local embedding determinism and dimensionality, retrieval evaluation, PostgreSQL adapter contracts, upload validation, safe error logging, and explicit answer-generation diagnostics. Live persistence requires a reachable PostgreSQL database.
 
 ## Deployment verification checklist
 

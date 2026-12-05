@@ -36,7 +36,13 @@ def test_retrieval_metrics_handle_missing_relevant_sources():
 
 def test_answer_generator_abstains_without_context():
     assert AnswerGenerator().answer("What is the policy?", []) == {
-        "answer": ABSTENTION, "citations": [], "abstained": True
+        "answer": ABSTENTION,
+        "citations": [],
+        "abstained": True,
+        "mode": "retrieval_only",
+        "generation_attempted": False,
+        "abstention_reason": "no_relevant_passages",
+        "fallback_reason": None,
     }
 
 

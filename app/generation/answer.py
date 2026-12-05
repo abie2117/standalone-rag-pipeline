@@ -25,7 +25,10 @@ class AnswerGenerator:
             for item in contexts
         ]
 
-    def _retrieval_only(self, contexts: list[dict]) -> dict:
+    def _retrieval_only(
+        self, contexts: list[dict], *, generation_attempted: bool = False,
+        fallback_reason: str | None = None,
+    ) -> dict:
         passages = [
             f"[{index + 1}] Source: {item['source']}\n{item['text']}"
             for index, item in enumerate(contexts)
@@ -39,18 +42,31 @@ class AnswerGenerator:
             "citations": self._citations(contexts),
             "abstained": False,
             "mode": "retrieval_only",
+            "generation_attempted": generation_attempted,
+            "abstention_reason": None,
+            "fallback_reason": fallback_reason,
         }
 
     @staticmethod
-    def _abstain() -> dict:
-        return {"answer": ABSTENTION, "citations": [], "abstained": True}
+    def _abstain(
+        reason: str, *, mode: str, generation_attempted: bool
+    ) -> dict:
+        return {
+            "answer": ABSTENTION,
+            "citations": [],
+            "abstained": True,
+            "mode": mode,
+            "generation_attempted": generation_attempted,
+            "abstention_reason": reason,
+            "fallback_reason": None,
+        }
 
     @staticmethod
     def _parse_payload(content: str) -> dict:
         """Parse the model's JSON response, tolerating a surrounding code fence."""
         cleaned = content.strip()
         if cleaned.startswith("```"):
-            cleaned = re.sub(r"^\`\`\`(?:json)?\s*|\s*\`\`\`$", "", cleaned, flags=re.IGNORECASE)
+            cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=re.IGNORECASE)
         payload = json.loads(cleaned)
         if not isinstance(payload, dict):
             raise ValueError("The model response must be a JSON object.")
@@ -94,14 +110,21 @@ class AnswerGenerator:
         payload = self._parse_payload(content)
 
         if payload.get("abstained") is True:
-            return self._abstain()
+            return self._abstain(
+                "model_insufficient_evidence", mode="groq",
+                generation_attempted=True,
+            )
 
         answer = payload.get("answer")
         citation_indices = payload.get("citation_indices")
         if not isinstance(answer, str) or not answer.strip():
-            return self._abstain()
+            return self._abstain(
+                "invalid_model_answer", mode="groq", generation_attempted=True
+            )
         if not isinstance(citation_indices, list) or not citation_indices:
-            return self._abstain()
+            return self._abstain(
+                "missing_citations", mode="groq", generation_attempted=True
+            )
 
         valid_indices = {
             index for index in citation_indices
@@ -109,13 +132,18 @@ class AnswerGenerator:
             and 1 <= index <= len(contexts)
         }
         if not valid_indices:
-            return self._abstain()
+            return self._abstain(
+                "invalid_citation_indices", mode="groq", generation_attempted=True
+            )
 
         inline_indices = {
             int(value) for value in re.findall(r"\[(\d+)\]", answer)
         }
         if not inline_indices or not inline_indices.issubset(valid_indices):
-            return self._abstain()
+            return self._abstain(
+                "missing_or_invalid_inline_citations", mode="groq",
+                generation_attempted=True,
+            )
 
         used_contexts = [contexts[index - 1] for index in sorted(valid_indices)]
         return {
@@ -123,11 +151,18 @@ class AnswerGenerator:
             "citations": self._citations(used_contexts),
             "abstained": False,
             "mode": "groq",
+            "generation_attempted": True,
+            "abstention_reason": None,
+            "fallback_reason": None,
         }
 
     def answer(self, question: str, contexts: list[dict]) -> dict:
         if not contexts:
-            return self._abstain()
+            return self._abstain(
+                "no_relevant_passages",
+                mode="groq" if self.api_key else "retrieval_only",
+                generation_attempted=False,
+            )
 
         if not self.api_key:
             return self._retrieval_only(contexts)
@@ -136,5 +171,12 @@ class AnswerGenerator:
             return self._generate(question, contexts)
         except Exception as exc:
             # Do not log provider messages: they may contain request metadata.
-            logger.warning("Groq generation unavailable (exception_type=%s)", type(exc).__name__)
-            return self._retrieval_only(contexts)
+            logger.warning(
+                "Groq generation unavailable (exception_type=%s)",
+                type(exc).__name__,
+            )
+            return self._retrieval_only(
+                contexts,
+                generation_attempted=True,
+                fallback_reason="groq_provider_error",
+            )
