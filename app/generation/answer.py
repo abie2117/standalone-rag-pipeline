@@ -66,7 +66,7 @@ class AnswerGenerator:
         """Parse the model's JSON response, tolerating a surrounding code fence."""
         cleaned = content.strip()
         if cleaned.startswith("```"):
-            cleaned = re.sub(r"^\`\`\`(?:json)?\s*|\s*\`\`\`$", "", cleaned, flags=re.IGNORECASE)
+            cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=re.IGNORECASE)
         payload = json.loads(cleaned)
         if not isinstance(payload, dict):
             raise ValueError("The model response must be a JSON object.")
