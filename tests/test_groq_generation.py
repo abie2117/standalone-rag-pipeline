@@ -122,3 +122,22 @@ def test_missing_groq_key_uses_retrieval_only_mode():
     assert "Invoices are stored in PostgreSQL." in result["answer"]
     assert result["citations"] == [{"source": "finance.md", "score": 0.88}]
     assert result["abstained"] is False
+
+
+def test_groq_request_failure_falls_back_to_retrieval_only(monkeypatch):
+    class FakeCompletions:
+        def create(self, **kwargs):
+            raise RuntimeError("provider unavailable")
+
+    class FakeOpenAI:
+        def __init__(self, **kwargs):
+            self.chat = SimpleNamespace(completions=FakeCompletions())
+
+    monkeypatch.setattr("app.generation.answer.OpenAI", FakeOpenAI)
+    result = AnswerGenerator(api_key="test-groq-key").answer(
+        "Where are invoices stored?", CONTEXTS
+    )
+
+    assert result["mode"] == "retrieval_only"
+    assert "Invoices are stored in PostgreSQL." in result["answer"]
+    assert result["abstained"] is False
