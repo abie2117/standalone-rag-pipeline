@@ -2,15 +2,19 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import tempfile
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from app.embeddings.service import EmbeddingService
 from app.retrieval.evaluation import evaluate_retrieval
 from app.retrieval.vector_store import LocalVectorStore
 
 
-ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATASET = ROOT / "tests" / "fixtures" / "retrieval_quality.json"
 
 
