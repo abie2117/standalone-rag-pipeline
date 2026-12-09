@@ -1,0 +1,19 @@
+{
+  "description": "Small, human-labeled baseline corpus for deterministic local hybrid retrieval. Expand with representative documents before drawing broad conclusions.",
+  "corpus": [
+    {"source": "finance-handbook.md", "text": "Supplier invoices are normally payable within 30 calendar days of receipt. Each invoice should include a supplier name and invoice number."},
+    {"source": "people-handbook.md", "text": "Employees should submit planned leave requests to their manager at least two weeks in advance. Emergency leave should be reported promptly."},
+    {"source": "office-guide.md", "text": "The office recycling collection takes place every Friday. Paper and cardboard should be placed in the marked recycling bins."},
+    {"source": "it-security.md", "text": "Staff must use multi-factor authentication when signing in to company systems. Report suspicious login prompts to the IT team."},
+    {"source": "expenses-policy.md", "text": "Business expense claims must include an itemized receipt and a short explanation of the business purpose. The finance team reviews reimbursement requests."},
+    {"source": "onboarding-guide.md", "text": "New employees receive their company account and equipment during onboarding. Contact the IT help desk if account activation is delayed."}
+  ],
+  "cases": [
+    {"query": "How long do suppliers have to be paid after an invoice arrives?", "relevant_sources": ["finance-handbook.md"]},
+    {"query": "Who approves or receives planned vacation requests?", "relevant_sources": ["people-handbook.md"]},
+    {"query": "On what day is paper recycling collected at the office?", "relevant_sources": ["office-guide.md"]},
+    {"query": "What extra sign-in security must staff use?", "relevant_sources": ["it-security.md"]},
+    {"query": "What proof is needed to claim a business expense?", "relevant_sources": ["expenses-policy.md"]},
+    {"query": "Who should a new starter contact if their work account will not activate?", "relevant_sources": ["onboarding-guide.md"]}
+  ]
+}
