@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 
 import psycopg
@@ -17,7 +16,7 @@ from app.retrieval.postgres_store import PostgresVectorStore
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATASET = ROOT / "fixtures" / "postgres_retrieval_quality.json"
+DATASET = ROOT / "tests" / "fixtures" / "postgres_retrieval_quality.json"
 
 # Intentionally required at collection time: no skip and no DATABASE_URL fallback.
 TEST_DATABASE_URL = require_dedicated_database_url(
