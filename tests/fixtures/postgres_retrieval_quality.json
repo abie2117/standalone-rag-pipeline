@@ -1,5 +1,5 @@
 {
-  "description": "Human-labeled synthetic evaluation corpus for comparing LocalVectorStore and PostgreSQL/pgvector hybrid retrieval. Contains 24 passages, 48 single-passage queries, and 12 multi-passage queries. Includes related but non-relevant distractor passages. Labels are a baseline and should be reviewed before broader claims.",
+  "description": "Human-labeled synthetic evaluation corpus for comparing LocalVectorStore and PostgreSQL/pgvector hybrid retrieval. Contains 24 passages, 60 single-passage queries, and 12 multi-passage queries. Includes related but non-relevant distractor passages. Labels are a baseline and should be reviewed before broader claims.",
   "corpus": [
     {
       "source": "finance-invoices.md",
@@ -468,6 +468,78 @@
       "query": "Which privacy procedures explain deletion timelines and responses to personal data requests?",
       "relevant_sources": [
         "privacy-retention.md",
+        "privacy-requests.md"
+      ]
+    },
+    {
+      "query": "What is the standard deadline for settling a supplier bill?",
+      "relevant_sources": [
+        "finance-invoices.md"
+      ]
+    },
+    {
+      "query": "Who signs off on payments that exceed the financial approval threshold?",
+      "relevant_sources": [
+        "finance-approvals.md"
+      ]
+    },
+    {
+      "query": "How much notice should be given before taking planned time off?",
+      "relevant_sources": [
+        "people-leave.md"
+      ]
+    },
+    {
+      "query": "By what date should managers share the following month's rota?",
+      "relevant_sources": [
+        "people-scheduling.md"
+      ]
+    },
+    {
+      "query": "Is a second verification step required when accessing company systems?",
+      "relevant_sources": [
+        "it-authentication.md"
+      ]
+    },
+    {
+      "query": "How can staff get a replacement password if they cannot sign in?",
+      "relevant_sources": [
+        "it-passwords.md"
+      ]
+    },
+    {
+      "query": "Can an expense be submitted without a receipt, and what is needed?",
+      "relevant_sources": [
+        "expenses-receipts.md"
+      ]
+    },
+    {
+      "query": "In which payment run are approved expense claims refunded?",
+      "relevant_sources": [
+        "expenses-reimbursement.md"
+      ]
+    },
+    {
+      "query": "What contact should a new hire use if their account is not activated?",
+      "relevant_sources": [
+        "onboarding-accounts.md"
+      ]
+    },
+    {
+      "query": "Which office desk distributes a new starter's computer and badge?",
+      "relevant_sources": [
+        "onboarding-equipment.md"
+      ]
+    },
+    {
+      "query": "What is the retention period after a customer case has been closed?",
+      "relevant_sources": [
+        "privacy-retention.md"
+      ]
+    },
+    {
+      "query": "What is the initial response deadline for a verified data access request?",
+      "relevant_sources": [
         "privacy-requests.md"
       ]
     }
