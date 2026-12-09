@@ -15,12 +15,12 @@ from app.retrieval.evaluation import evaluate_retrieval
 from app.retrieval.vector_store import LocalVectorStore
 
 
-DEFAULT_DATASET = ROOT / "tests" / "fixtures" / "retrieval_quality.json"
+DEFAULT_DATASET = ROOT / "tests" / "fixtures" / "postgres_retrieval_quality.json"
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Evaluate deterministic local hybrid retrieval against labeled queries."
+        description="Evaluate local hybrid retrieval against the shared labeled corpus."
     )
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
     parser.add_argument("--k", type=int, default=3)
@@ -30,7 +30,7 @@ def main() -> None:
         parser.error("--k must be greater than zero")
 
     payload = json.loads(args.dataset.read_text(encoding="utf-8"))
-    with tempfile.TemporaryDirectory(prefix="rag-retrieval-eval-") as directory:
+    with tempfile.TemporaryDirectory(prefix="rag-local-retrieval-eval-") as directory:
         store = LocalVectorStore(str(Path(directory) / "evaluation.json"))
         metrics = evaluate_retrieval(
             store,
@@ -41,14 +41,16 @@ def main() -> None:
         )
 
     print(json.dumps({
-        "evaluation": "offline_local_hybrid_retrieval",
-        "dataset": str(args.dataset.relative_to(ROOT))
-        if args.dataset.is_relative_to(ROOT) else str(args.dataset),
+        "evaluation": "local_hybrid_retrieval",
+        "dataset": str(args.dataset),
         "corpus_documents": len(payload["corpus"]),
+        "multi_passage_queries": sum(
+            len(case["relevant_sources"]) > 1 for case in payload["cases"]
+        ),
         **metrics,
         "note": (
-            "Offline baseline only: this uses LocalVectorStore, not the deployed "
-            "PostgreSQL/pgvector service. It does not measure Groq answer quality."
+            "Offline LocalVectorStore baseline only. This is not a PostgreSQL/pgvector "
+            "or Groq answer-quality measurement."
         ),
     }, indent=2))
 

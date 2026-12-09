@@ -1,0 +1,547 @@
+{
+  "description": "Human-labeled synthetic evaluation corpus for comparing LocalVectorStore and PostgreSQL/pgvector hybrid retrieval. Contains 24 passages, 60 single-passage queries, and 12 multi-passage queries. Includes related but non-relevant distractor passages. Labels are a baseline and should be reviewed before broader claims.",
+  "corpus": [
+    {
+      "source": "finance-invoices.md",
+      "text": "Supplier invoices must be recorded with the supplier name, invoice number, invoice date, and purchase reference. Standard payment terms are 30 calendar days from receipt."
+    },
+    {
+      "source": "finance-approvals.md",
+      "text": "Payments above 5,000 units require approval from both the department manager and the finance controller before release."
+    },
+    {
+      "source": "people-leave.md",
+      "text": "Employees should submit planned annual leave requests to their manager at least two weeks before the requested start date. Emergency absence must be reported promptly."
+    },
+    {
+      "source": "people-scheduling.md",
+      "text": "Team managers publish monthly shift schedules by the 25th of the preceding month. Employees should report scheduling conflicts as soon as possible."
+    },
+    {
+      "source": "it-authentication.md",
+      "text": "All staff accounts must use multi-factor authentication. The approved second factors are an authenticator application or a hardware security key."
+    },
+    {
+      "source": "it-passwords.md",
+      "text": "Passwords must be at least 14 characters and must not be reused across company systems. Contact the IT help desk to reset a forgotten password."
+    },
+    {
+      "source": "expenses-receipts.md",
+      "text": "Expense claims must include an itemized receipt and a short explanation of the business purpose. Missing receipts require a written exception request."
+    },
+    {
+      "source": "expenses-reimbursement.md",
+      "text": "Approved expense claims are normally reimbursed in the next monthly payment cycle. Finance returns incomplete claims to the employee for correction."
+    },
+    {
+      "source": "onboarding-accounts.md",
+      "text": "New employees receive a company account during onboarding. If account activation is delayed, contact the IT help desk with the employee start date."
+    },
+    {
+      "source": "onboarding-equipment.md",
+      "text": "New starters collect their assigned laptop, charger, and access badge from the office support desk on their first working day."
+    },
+    {
+      "source": "privacy-retention.md",
+      "text": "Routine customer support records are retained for 24 months after case closure, then securely deleted according to the retention schedule."
+    },
+    {
+      "source": "privacy-requests.md",
+      "text": "Verified data access requests are acknowledged within five working days and routed to the privacy team for identity checks and response."
+    },
+    {
+      "source": "it-backups.md",
+      "text": "Critical shared folders are backed up nightly. The infrastructure team performs a monthly restore test and records the outcome."
+    },
+    {
+      "source": "it-incidents.md",
+      "text": "Suspected security incidents must be reported immediately through the service desk incident form. Staff should preserve relevant messages for investigation."
+    },
+    {
+      "source": "procurement-vendors.md",
+      "text": "New suppliers must complete the vendor registration form and provide business registration details before a purchase order is issued."
+    },
+    {
+      "source": "procurement-delivery.md",
+      "text": "Goods deliveries should be checked against the purchase order. Damaged or missing items must be recorded on the delivery note and reported to procurement."
+    },
+    {
+      "source": "facilities-visitors.md",
+      "text": "Visitors must sign in at reception, wear a visitor badge, and remain accompanied in staff-only areas."
+    },
+    {
+      "source": "facilities-maintenance.md",
+      "text": "Building maintenance requests should be submitted through the facilities portal with the location, issue description, and urgency."
+    },
+    {
+      "source": "training-safety.md",
+      "text": "Employees must complete workplace safety induction before using workshop equipment. Refresher training is required annually."
+    },
+    {
+      "source": "training-records.md",
+      "text": "Training completion records are stored in the learning portal. Employees can download their certificates from their profile."
+    },
+    {
+      "source": "sales-leads.md",
+      "text": "Sales leads should be entered into the customer relationship system with the contact source, organization, and next follow-up date."
+    },
+    {
+      "source": "sales-returns.md",
+      "text": "Customer product returns require a sales reference and a brief reason. The service team issues a return authorization after review."
+    },
+    {
+      "source": "quality-inspections.md",
+      "text": "Production batches undergo a documented quality inspection before dispatch. Failed batches are quarantined pending supervisor review."
+    },
+    {
+      "source": "quality-calibration.md",
+      "text": "Measuring equipment is calibrated every six months. Calibration labels must show the next due date and equipment identifier."
+    }
+  ],
+  "cases": [
+    {
+      "query": "How long are standard supplier invoices allowed before payment?",
+      "relevant_sources": [
+        "finance-invoices.md"
+      ]
+    },
+    {
+      "query": "When does the supplier invoice payment clock start?",
+      "relevant_sources": [
+        "finance-invoices.md"
+      ]
+    },
+    {
+      "query": "Which roles must authorize a high-value payment?",
+      "relevant_sources": [
+        "finance-approvals.md"
+      ]
+    },
+    {
+      "query": "What approvals are needed before releasing a large payment?",
+      "relevant_sources": [
+        "finance-approvals.md"
+      ]
+    },
+    {
+      "query": "How far ahead should staff request annual leave?",
+      "relevant_sources": [
+        "people-leave.md"
+      ]
+    },
+    {
+      "query": "Who receives a planned vacation request and when?",
+      "relevant_sources": [
+        "people-leave.md"
+      ]
+    },
+    {
+      "query": "When are the monthly staff shift schedules published?",
+      "relevant_sources": [
+        "people-scheduling.md"
+      ]
+    },
+    {
+      "query": "How should employees raise a conflict with their roster?",
+      "relevant_sources": [
+        "people-scheduling.md"
+      ]
+    },
+    {
+      "query": "Which sign-in protection is compulsory for company accounts?",
+      "relevant_sources": [
+        "it-authentication.md"
+      ]
+    },
+    {
+      "query": "What second-factor methods are accepted for staff login?",
+      "relevant_sources": [
+        "it-authentication.md"
+      ]
+    },
+    {
+      "query": "What are the company password length and reuse rules?",
+      "relevant_sources": [
+        "it-passwords.md"
+      ]
+    },
+    {
+      "query": "Where should an employee go to recover a forgotten password?",
+      "relevant_sources": [
+        "it-passwords.md"
+      ]
+    },
+    {
+      "query": "What evidence must accompany an employee expense claim?",
+      "relevant_sources": [
+        "expenses-receipts.md"
+      ]
+    },
+    {
+      "query": "What should someone do if an expense receipt is missing?",
+      "relevant_sources": [
+        "expenses-receipts.md"
+      ]
+    },
+    {
+      "query": "When are approved business expenses normally paid back?",
+      "relevant_sources": [
+        "expenses-reimbursement.md"
+      ]
+    },
+    {
+      "query": "What happens when a reimbursement submission is incomplete?",
+      "relevant_sources": [
+        "expenses-reimbursement.md"
+      ]
+    },
+    {
+      "query": "Who can help when a new employee account activation is delayed?",
+      "relevant_sources": [
+        "onboarding-accounts.md"
+      ]
+    },
+    {
+      "query": "At what stage does a new starter receive a company account?",
+      "relevant_sources": [
+        "onboarding-accounts.md"
+      ]
+    },
+    {
+      "query": "Where do new employees collect their laptop and access badge?",
+      "relevant_sources": [
+        "onboarding-equipment.md"
+      ]
+    },
+    {
+      "query": "Which equipment is issued to a new starter on day one?",
+      "relevant_sources": [
+        "onboarding-equipment.md"
+      ]
+    },
+    {
+      "query": "How long are closed customer support records kept?",
+      "relevant_sources": [
+        "privacy-retention.md"
+      ]
+    },
+    {
+      "query": "When are routine support records securely removed?",
+      "relevant_sources": [
+        "privacy-retention.md"
+      ]
+    },
+    {
+      "query": "How quickly are verified personal data access requests acknowledged?",
+      "relevant_sources": [
+        "privacy-requests.md"
+      ]
+    },
+    {
+      "query": "Which team handles an individual's request to see their data?",
+      "relevant_sources": [
+        "privacy-requests.md"
+      ]
+    },
+    {
+      "query": "How frequently are critical shared folders backed up?",
+      "relevant_sources": [
+        "it-backups.md"
+      ]
+    },
+    {
+      "query": "Who tests whether backups can actually be restored?",
+      "relevant_sources": [
+        "it-backups.md"
+      ]
+    },
+    {
+      "query": "How should staff report a suspected security incident?",
+      "relevant_sources": [
+        "it-incidents.md"
+      ]
+    },
+    {
+      "query": "What should employees preserve after noticing a possible security breach?",
+      "relevant_sources": [
+        "it-incidents.md"
+      ]
+    },
+    {
+      "query": "What information must a new supplier submit before ordering?",
+      "relevant_sources": [
+        "procurement-vendors.md"
+      ]
+    },
+    {
+      "query": "Which registration step is required before a vendor receives a purchase order?",
+      "relevant_sources": [
+        "procurement-vendors.md"
+      ]
+    },
+    {
+      "query": "What should staff do when a delivery arrives damaged?",
+      "relevant_sources": [
+        "procurement-delivery.md"
+      ]
+    },
+    {
+      "query": "How are delivered goods checked against the original order?",
+      "relevant_sources": [
+        "procurement-delivery.md"
+      ]
+    },
+    {
+      "query": "What must visitors do when entering the office?",
+      "relevant_sources": [
+        "facilities-visitors.md"
+      ]
+    },
+    {
+      "query": "Are guests allowed to enter staff-only areas without an escort?",
+      "relevant_sources": [
+        "facilities-visitors.md"
+      ]
+    },
+    {
+      "query": "Where should a building repair or maintenance issue be logged?",
+      "relevant_sources": [
+        "facilities-maintenance.md"
+      ]
+    },
+    {
+      "query": "What details should a facilities request include?",
+      "relevant_sources": [
+        "facilities-maintenance.md"
+      ]
+    },
+    {
+      "query": "What must workers complete before operating workshop equipment?",
+      "relevant_sources": [
+        "training-safety.md"
+      ]
+    },
+    {
+      "query": "How often is workplace safety refresher training required?",
+      "relevant_sources": [
+        "training-safety.md"
+      ]
+    },
+    {
+      "query": "Where can employees retrieve proof of completed training?",
+      "relevant_sources": [
+        "training-records.md"
+      ]
+    },
+    {
+      "query": "Which system stores staff training certificates?",
+      "relevant_sources": [
+        "training-records.md"
+      ]
+    },
+    {
+      "query": "Which details should be recorded when adding a new sales lead?",
+      "relevant_sources": [
+        "sales-leads.md"
+      ]
+    },
+    {
+      "query": "Where should the next follow-up date for a prospect be saved?",
+      "relevant_sources": [
+        "sales-leads.md"
+      ]
+    },
+    {
+      "query": "What is needed to start a customer product return?",
+      "relevant_sources": [
+        "sales-returns.md"
+      ]
+    },
+    {
+      "query": "Who issues authorization for a customer return?",
+      "relevant_sources": [
+        "sales-returns.md"
+      ]
+    },
+    {
+      "query": "What happens to a production batch before it is dispatched?",
+      "relevant_sources": [
+        "quality-inspections.md"
+      ]
+    },
+    {
+      "query": "What is the procedure when a batch fails its quality check?",
+      "relevant_sources": [
+        "quality-inspections.md"
+      ]
+    },
+    {
+      "query": "How often should measuring equipment be calibrated?",
+      "relevant_sources": [
+        "quality-calibration.md"
+      ]
+    },
+    {
+      "query": "What information must appear on a calibration label?",
+      "relevant_sources": [
+        "quality-calibration.md"
+      ]
+    },
+    {
+      "query": "What controls apply to both recording supplier invoices and approving large payments?",
+      "relevant_sources": [
+        "finance-invoices.md",
+        "finance-approvals.md"
+      ]
+    },
+    {
+      "query": "Which finance procedures govern invoice payment terms and authorization of high-value payments?",
+      "relevant_sources": [
+        "finance-invoices.md",
+        "finance-approvals.md"
+      ]
+    },
+    {
+      "query": "What do employees need to know about requesting leave and receiving their work schedules?",
+      "relevant_sources": [
+        "people-leave.md",
+        "people-scheduling.md"
+      ]
+    },
+    {
+      "query": "Which rules cover advance notice for annual leave and publication of team rosters?",
+      "relevant_sources": [
+        "people-leave.md",
+        "people-scheduling.md"
+      ]
+    },
+    {
+      "query": "What safeguards protect staff sign-ins and how should a suspected security incident be reported?",
+      "relevant_sources": [
+        "it-authentication.md",
+        "it-incidents.md"
+      ]
+    },
+    {
+      "query": "Which IT guidance covers multi-factor login protection and reporting suspicious activity?",
+      "relevant_sources": [
+        "it-authentication.md",
+        "it-incidents.md"
+      ]
+    },
+    {
+      "query": "What evidence is required for expenses and when are approved claims reimbursed?",
+      "relevant_sources": [
+        "expenses-receipts.md",
+        "expenses-reimbursement.md"
+      ]
+    },
+    {
+      "query": "Which finance rules explain receipt documentation and the reimbursement schedule?",
+      "relevant_sources": [
+        "expenses-receipts.md",
+        "expenses-reimbursement.md"
+      ]
+    },
+    {
+      "query": "What should a new employee expect regarding account setup and collection of work equipment?",
+      "relevant_sources": [
+        "onboarding-accounts.md",
+        "onboarding-equipment.md"
+      ]
+    },
+    {
+      "query": "Which onboarding steps cover company login activation and first-day equipment pickup?",
+      "relevant_sources": [
+        "onboarding-accounts.md",
+        "onboarding-equipment.md"
+      ]
+    },
+    {
+      "query": "How does the organization handle customer data retention and verified access requests?",
+      "relevant_sources": [
+        "privacy-retention.md",
+        "privacy-requests.md"
+      ]
+    },
+    {
+      "query": "Which privacy procedures explain deletion timelines and responses to personal data requests?",
+      "relevant_sources": [
+        "privacy-retention.md",
+        "privacy-requests.md"
+      ]
+    },
+    {
+      "query": "What is the standard deadline for settling a supplier bill?",
+      "relevant_sources": [
+        "finance-invoices.md"
+      ]
+    },
+    {
+      "query": "Who signs off on payments that exceed the financial approval threshold?",
+      "relevant_sources": [
+        "finance-approvals.md"
+      ]
+    },
+    {
+      "query": "How much notice should be given before taking planned time off?",
+      "relevant_sources": [
+        "people-leave.md"
+      ]
+    },
+    {
+      "query": "By what date should managers share the following month's rota?",
+      "relevant_sources": [
+        "people-scheduling.md"
+      ]
+    },
+    {
+      "query": "Is a second verification step required when accessing company systems?",
+      "relevant_sources": [
+        "it-authentication.md"
+      ]
+    },
+    {
+      "query": "How can staff get a replacement password if they cannot sign in?",
+      "relevant_sources": [
+        "it-passwords.md"
+      ]
+    },
+    {
+      "query": "Can an expense be submitted without a receipt, and what is needed?",
+      "relevant_sources": [
+        "expenses-receipts.md"
+      ]
+    },
+    {
+      "query": "In which payment run are approved expense claims refunded?",
+      "relevant_sources": [
+        "expenses-reimbursement.md"
+      ]
+    },
+    {
+      "query": "What contact should a new hire use if their account is not activated?",
+      "relevant_sources": [
+        "onboarding-accounts.md"
+      ]
+    },
+    {
+      "query": "Which office desk distributes a new starter's computer and badge?",
+      "relevant_sources": [
+        "onboarding-equipment.md"
+      ]
+    },
+    {
+      "query": "What is the retention period after a customer case has been closed?",
+      "relevant_sources": [
+        "privacy-retention.md"
+      ]
+    },
+    {
+      "query": "What is the initial response deadline for a verified data access request?",
+      "relevant_sources": [
+        "privacy-requests.md"
+      ]
+    }
+  ]
+}

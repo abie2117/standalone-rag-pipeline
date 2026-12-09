@@ -107,24 +107,81 @@ Set RAG_API_KEY to require an X-API-Key header on ingestion and question endpoin
 
 ## Tests and retrieval evaluation
 
-Run the automated tests and deterministic offline demo:
+Run the unit tests and deterministic offline demo:
 
 ~~~bash
 python -m pytest -q
 python examples/run_offline_demo.py
 ~~~
 
-Run the labeled retrieval-quality baseline:
+### Shared labeled dataset
+
+Both retrieval backends are evaluated against the exact same fixture:
+
+- Dataset: `tests/fixtures/postgres_retrieval_quality.json`
+- 24 synthetic policy and operations passages.
+- 72 manually labeled queries: 60 single-passage queries and 12 multi-passage queries with two relevant sources each.
+- Related distractor passages cover adjacent topics so lexical overlap alone is not always sufficient.
+- Query wording includes direct terms, paraphrases, and multi-part questions.
+
+The fixture is a small, human-labeled engineering baseline. Review labels and expand it with representative, non-sensitive documents before drawing broad conclusions. It is not a customer-data benchmark.
+
+### Local and PostgreSQL evaluations
+
+Run the local JSON-backed baseline:
 
 ~~~bash
 python scripts/evaluate_retrieval.py
 ~~~
 
-The evaluation runner embeds a small labeled corpus with the project's 1,536-dimensional EmbeddingService, queries an isolated temporary LocalVectorStore, and reports macro-averaged Precision@K, Recall@K, and Mean Reciprocal Rank (MRR). The default run uses K=3. A custom K or dataset can be supplied with `--k` and `--dataset`.
+Run the real PostgreSQL/pgvector evaluation:
 
-**Evaluation scope:** this is an offline local-store baseline, not a benchmark of the deployed PostgreSQL/pgvector adapter. Its six hand-labeled queries are a smoke-test dataset, not enough to make broad relevance claims. Expand and review the dataset using representative domain documents before comparing retrieval changes. The evaluation does not measure Groq answer quality. Production retrieval metrics require a separately isolated PostgreSQL-backed evaluation dataset and runner.
+~~~bash
+python scripts/evaluate_postgres_retrieval.py
+~~~
 
-The test suite also covers local embedding determinism and dimensionality, PostgreSQL adapter contracts, upload validation, safe error logging, and answer-generation diagnostics. Live persistence requires a reachable PostgreSQL database.
+Both commands default to the shared 24-document/72-query fixture and K=3. Both use the same 1,536-dimensional `EmbeddingService`, hybrid retrieval interface, and metric implementation. Each reports macro-averaged:
+
+- **Precision@3:** relevant result slots divided by three.
+- **Recall@3:** fraction of all labeled relevant sources retrieved in the top three.
+- **MRR:** reciprocal rank of the first relevant source, averaged over queries.
+- **Hit Rate@3:** fraction of queries with at least one relevant source in the top three.
+
+Each report also includes per-query relevant and retrieved sources, making misses inspectable. Compare the local and PostgreSQL reports side by side; do not treat either result as Groq answer quality.
+
+### Dedicated database safety
+
+The PostgreSQL evaluation and integration tests **never read or fall back to `DATABASE_URL`**.
+
+- `scripts/evaluate_postgres_retrieval.py` requires `RAG_EVAL_DATABASE_URL`.
+- `tests/test_postgres_integration.py` requires `TEST_DATABASE_URL` at test collection time. Missing or invalid configuration fails immediately; integration tests do not silently skip.
+- Both URLs must point to a dedicated database whose database name contains `eval` or `test`.
+- Each run creates a uniquely named temporary schema, sets its connection search path to that schema, and drops only that schema when finished. It does not truncate or drop existing tables or the database.
+- Never point either variable at the Render production database.
+
+For a local disposable PostgreSQL instance with pgvector, start the official pgvector image:
+
+~~~bash
+docker run --name rag-eval-pg \
+  -e POSTGRES_DB=rag_eval_test \
+  -e POSTGRES_USER=postgres \
+  -e POSTGRES_PASSWORD=postgres \
+  -p 5432:5432 -d pgvector/pgvector:pg16
+~~~
+
+Set the two dedicated variables to that disposable database before running tests and the PostgreSQL evaluator:
+
+~~~bash
+export TEST_DATABASE_URL='postgresql://postgres:postgres@localhost:5432/rag_eval_test'
+export RAG_EVAL_DATABASE_URL='postgresql://postgres:postgres@localhost:5432/rag_eval_test'
+python -m pytest
+python scripts/evaluate_retrieval.py
+python scripts/evaluate_postgres_retrieval.py
+~~~
+
+The GitHub Actions workflow starts its own disposable `pgvector/pgvector:pg16` service, sets both dedicated variables, and runs mandatory PostgreSQL integration tests plus both evaluations. CI therefore does not depend on Render or any production credentials.
+
+The mocked tests in `tests/test_postgres_store.py` remain useful for checking SQL contracts. The real integration tests additionally exercise extension/schema setup, 1,536-dimensional vector storage, hybrid search, empty results, and the complete shared evaluation dataset against PostgreSQL/pgvector.
 
 ## Deployment verification checklist
 
