@@ -37,6 +37,8 @@ def isolated_evaluation_schema(database_url: str, prefix: str):
 
     schema_name = f"{prefix}_{uuid4().hex}"
     with psycopg.connect(database_url) as connection:
+        # Keep the shared pgvector extension in public, outside the disposable schema.
+        connection.execute("CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public")
         connection.execute(
             sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema_name))
         )
