@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import psycopg
+from psycopg.conninfo import conninfo_to_dict
 import pytest
 
 from app.embeddings.service import EmbeddingService
@@ -133,3 +134,24 @@ def test_test_database_url_must_be_marked_as_test_or_evaluation(monkeypatch):
     )
     with pytest.raises(RuntimeError, match="dedicated database"):
         require_dedicated_database_url("TEST_DATABASE_URL", r"(test|eval)")
+
+
+
+def test_isolated_evaluation_schema_is_removed_after_use():
+    with isolated_evaluation_schema(TEST_DATABASE_URL, "rag_cleanup") as scoped_url:
+        options = conninfo_to_dict(scoped_url).get("options", "")
+        schema_name = options.split("search_path=", 1)[1].split(",", 1)[0]
+        with psycopg.connect(scoped_url) as connection:
+            connection.execute("CREATE TABLE cleanup_probe (id INTEGER)")
+            exists = connection.execute(
+                "SELECT EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = %s)",
+                (schema_name,),
+            ).fetchone()[0]
+            assert exists is True
+
+    with psycopg.connect(TEST_DATABASE_URL) as connection:
+        exists_after = connection.execute(
+            "SELECT EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = %s)",
+            (schema_name,),
+        ).fetchone()[0]
+    assert exists_after is False
