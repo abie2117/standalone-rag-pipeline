@@ -1,5 +1,5 @@
 {
-  "description": "Small, human-labeled baseline corpus for deterministic local hybrid retrieval. Expand with representative documents before drawing broad conclusions.",
+  "description": "Small, human-labeled baseline corpus for deterministic local hybrid retrieval. The 18 queries provide three wording variants for each of six documents; expand the corpus with representative documents before drawing broad conclusions.",
   "corpus": [
     {"source": "finance-handbook.md", "text": "Supplier invoices are normally payable within 30 calendar days of receipt. Each invoice should include a supplier name and invoice number."},
     {"source": "people-handbook.md", "text": "Employees should submit planned leave requests to their manager at least two weeks in advance. Emergency leave should be reported promptly."},
@@ -10,10 +10,22 @@
   ],
   "cases": [
     {"query": "How long do suppliers have to be paid after an invoice arrives?", "relevant_sources": ["finance-handbook.md"]},
+    {"query": "What is the standard payment window for a supplier bill?", "relevant_sources": ["finance-handbook.md"]},
+    {"query": "When does the 30-day invoice payment period begin?", "relevant_sources": ["finance-handbook.md"]},
     {"query": "Who approves or receives planned vacation requests?", "relevant_sources": ["people-handbook.md"]},
+    {"query": "How early should I tell my manager about annual leave?", "relevant_sources": ["people-handbook.md"]},
+    {"query": "What is the process for notifying work about an upcoming absence?", "relevant_sources": ["people-handbook.md"]},
     {"query": "On what day is paper recycling collected at the office?", "relevant_sources": ["office-guide.md"]},
+    {"query": "When should staff put cardboard out for collection?", "relevant_sources": ["office-guide.md"]},
+    {"query": "How often does the workplace collect recyclable paper?", "relevant_sources": ["office-guide.md"]},
     {"query": "What extra sign-in security must staff use?", "relevant_sources": ["it-security.md"]},
+    {"query": "What should employees enable to protect company account logins?", "relevant_sources": ["it-security.md"]},
+    {"query": "Who should be told about suspicious authentication requests?", "relevant_sources": ["it-security.md"]},
     {"query": "What proof is needed to claim a business expense?", "relevant_sources": ["expenses-policy.md"]},
-    {"query": "Who should a new starter contact if their work account will not activate?", "relevant_sources": ["onboarding-guide.md"]}
+    {"query": "Which documents should accompany a reimbursement request?", "relevant_sources": ["expenses-policy.md"]},
+    {"query": "What information must I provide when submitting a work-related purchase?", "relevant_sources": ["expenses-policy.md"]},
+    {"query": "Who should a new starter contact if their work account will not activate?", "relevant_sources": ["onboarding-guide.md"]},
+    {"query": "When are company login details and equipment provided to new hires?", "relevant_sources": ["onboarding-guide.md"]},
+    {"query": "Where can a new employee get help with a delayed account setup?", "relevant_sources": ["onboarding-guide.md"]}
   ]
 }
